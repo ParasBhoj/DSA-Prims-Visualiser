@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Algorithm Visualiser - Enhanced Prim's Algorithm</title>
+    <style>
+        :root {
+          /* Primitive Color Tokens */
+          --color-white: rgba(255, 255, 255, 1);
+          --color-black: rgba(0, 0, 0, 1);
+          --color-cream-50: rgba(252, 252, 249, 1);
+          --color-cream-100: rgba(255, 255, 253, 1);
+          --color-gray-200: rgba(245, 245, 245, 1);
+          --color-gray-300: rgba(167, 169, 169, 1);
+          --color-gray-400: rgba(119, 124, 124, 1);
+          --color-slate-500: rgba(98, 108, 113, 1);
+          --color-brown-600: rgba(94, 82, 64, 1);
+          --color-charcoal-700: rgba(31, 33, 33, 1);
+          --color-charcoal-800: rgba(38, 40, 40, 1);
+          --color-slate-900: rgba(19, 52, 59, 1);
+          --color-teal-300: rgba(50, 184, 198, 1);
+          --color-teal-400: rgba(45, 166, 178, 1);
+          --color-teal-500: rgba(33, 128, 141, 1);
+          --color-teal-600: rgba(29, 116, 128, 1);
+          --color-teal-700: rgba(26, 104, 115, 1);
+          --color-teal-800: rgba(41, 150, 161, 1);
+          --color-red-400: rgba(255, 84, 89, 1);
+          --color-red-500: rgba(192, 21, 47, 1);
+          --color-orange-400: rgba(230, 129, 97, 1);
+          --color-orange-500: rgba(168, 75, 47, 1);
+
+          /* RGB versions for opacity control */
+          --color-brown-600-rgb: 94, 82, 64;
+          --color-teal-500-rgb: 33, 128, 141;
+          --color-slate-900-rgb: 19, 52, 59;
+          --color-slate-500-rgb: 98, 108, 113;
+          --color-red-500-rgb: 192, 21, 47;
+          --color-red-400-rgb: 255, 84, 89;
+          --color-orange-500-rgb: 168, 75, 47;
+          --color-orange-400-rgb: 230, 129, 97;
+
+          /* Background color tokens (Light Mode) */
+          --color-bg-1: rgba(59, 130, 246, 0.08); /* Light blue */
+          --color-bg-2: rgba(245, 158, 11, 0.08); /* Light yellow */
+          --color-bg-3: rgba(34, 197, 94, 0.08); /* Light green */
+          --color-bg-4: rgba(239, 68, 68, 0.08); /* Light red */
+          --color-bg-5: rgba(147, 51, 234, 0.08); /* Light purple */
+          --color-bg-6: rgba(249, 115, 22, 0.08); /* Light orange */
+          --color-bg-7: rgba(236, 72, 153, 0.08); /* Light pink */
+          --color-bg-8: rgba(6, 182, 212, 0.08); /* Light cyan */
+
+          /* Semantic Color Tokens (Light Mode) */
+          --color-background: var(--color-cream-50);
+          --color-surface: var(--color-cream-100);
+          --color-text: var(--color-slate-900);
+          --color-text-secondary: var(--color-slate-500);
+          --color-primary: var(--color-teal-500);
+          --color-primary-hover: var(--color-teal-600);
+          --color-primary-active: var(--color-teal-700);
+          --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+          --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+          --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+          --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+          --color-btn-primary-text: var(--color-cream-50);
+          --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+          --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+          --color-error: var(--color-red-500);
+          --color-success: var(--color-teal-500);
+          --color-warning: var(--color-orange-500);
+          --color-info: var(--color-slate-500);
+          --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+          --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+
+          /* Common style patterns */
+          --focus-ring: 0 0 0 3px var(--color-focus-ring);
+          --focus-outline: 2px solid var(--color-primary);
+          --status-bg-opacity: 0.15;
+          --status-border-opacity: 0.25;
+          --select-caret-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+          --select-caret-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+          /* RGB versions for opacity control */
+          --color-success-rgb: 33, 128, 141;
+          --color-error-rgb: 192, 21, 47;
+          --color-warning-rgb: 168, 75, 47;
+          --color-info-rgb: 98, 108, 113;
+
+          /* Typography */
+          --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system,
+            BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo,
+            Monaco, Consolas, monospace;
+          --font-size-xs: 11px;
+          --font-size-sm: 12px;
+          --font-size-base: 14px;
+          --font-size-md: 14px;
+          --font-size-lg: 16px;
+          --font-size-xl: 18px;
+          --font-size-2xl: 20px;
+          --font-size-3xl: 24px;
+          --font-size-4xl: 30px;
+          --font-weight-normal: 400;
+          --font-weight-medium: 500;
+          --font-weight-semibold: 550;
+          --font-weight-bold: 600;
+          --line-height-tight: 1.2;
+          --line-height-normal: 1.5;
+          --letter-spacing-tight: -0.01em;
+
+          /* Spacing */
+          --space-0: 0;
+          --space-1: 1px;
+          --space-2: 2px;
+          --space-4: 4px;
+          --space-6: 6px;
+          --space-8: 8px;
+          --space-10: 10px;
+          --space-12: 12px;
+          --space-16: 16px;
+          --space-20: 20px;
+          --space-24: 24px;
+          --space-32: 32px;
+
+          /* Border Radius */
+          --radius-sm: 6px;
+          --radius-base: 8px;
+          --radius-md: 10px;
+          --radius-lg: 12px;
+          --radius-full: 9999px;
+
+          /* Shadows */
+          --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+          --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+          --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+            0 2px 4px -1px rgba(0, 0, 0, 0.02);
+          --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04),
+            0 4px 6px -2px rgba(0, 0, 0, 0.02);
+          --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.15),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.03);
+
+          /* Animation */
+          --duration-fast: 150ms;
+          --duration-normal: 250ms;
+          --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+          /* Layout */
+          --container-sm: 640px;
+          --container-md: 768px;
+          --container-lg: 1024px;
+          --container-xl: 1280px;
+        }
+
+        /* Dark mode colors */
+        @media (prefers-color-scheme: dark) {
+          :root {
+            /* RGB versions for opacity control (Dark Mode) */
+            --color-gray-400-rgb: 119, 124, 124;
+            --color-teal-300-rgb: 50, 184, 198;
+            --color-gray-300-rgb: 167, 169, 169;
+            --color-gray-200-rgb: 245, 245, 245;
+
+            /* Background color tokens (Dark Mode) */
+            --color-bg-1: rgba(29, 78, 216, 0.15); /* Dark blue */
+            --color-bg-2: rgba(180, 83, 9, 0.15); /* Dark yellow */
+            --color-bg-3: rgba(21, 128, 61, 0.15); /* Dark green */
+            --color-bg-4: rgba(185, 28, 28, 0.15); /* Dark red */
+            --color-bg-5: rgba(107, 33, 168, 0.15); /* Dark purple */
+            --color-bg-6: rgba(194, 65, 12, 0.15); /* Dark orange */
+            --color-bg-7: rgba(190, 24, 93, 0.15); /* Dark pink */
+            --color-bg-8: rgba(8, 145, 178, 0.15); /* Dark cyan */
+            
+            /* Semantic Color Tokens (Dark Mode) */
+            --color-background: var(--color-charcoal-700);
+            --color-surface: var(--color-charcoal-800);
+            --color-text: var(--color-gray-200);
+            --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+            --color-primary: var(--color-teal-300);
+            --color-primary-hover: var(--color-teal-400);
+            --color-primary-active: var(--color-teal-800);
+            --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+            --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+            --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+            --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+            --color-error: var(--color-red-400);
+            --color-success: var(--color-teal-300);
+            --color-warning: var(--color-orange-400);
+            --color-info: var(--color-gray-300);
+            --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+            --color-btn-primary-text: var(--color-slate-900);
+            --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+            --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+            --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+              inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+            --button-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+            --color-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+            --color-select-caret: rgba(var(--color-gray-200-rgb), 0.8);
+
+            /* Common style patterns - updated for dark mode */
+            --focus-ring: 0 0 0 3px var(--color-focus-ring);
+            --focus-outline: 2px solid var(--color-primary);
+            --status-bg-opacity: 0.15;
+            --status-border-opacity: 0.25;
+            --select-caret-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            --select-caret-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+            /* RGB versions for dark mode */
+            --color-success-rgb: var(--color-teal-300-rgb);
+            --color-error-rgb: var(--color-red-400-rgb);
+            --color-warning-rgb: var(--color-orange-400-rgb);
+            --color-info-rgb: var(--color-gray-300-rgb);
+          }
+        }
+
+        /* Data attribute for manual theme switching */
+        [data-color-scheme="dark"] {
+          /* RGB versions for opacity control (dark mode) */
+          --color-gray-400-rgb: 119, 124, 124;
+          --color-teal-300-rgb: 50, 184, 198;
+          --color-gray-300-rgb: 167, 169, 169;
+          --color-gray-200-rgb: 245, 245, 245;
+
+          /* Colorful background palette - Dark Mode */
+          --color-bg-1: rgba(29, 78, 216, 0.15); /* Dark blue */
+          --color-bg-2: rgba(180, 83, 9, 0.15); /* Dark yellow */
+          --color-bg-3: rgba(21, 128, 61, 0.15); /* Dark green */
+          --color-bg-4: rgba(185, 28, 28, 0.15); /* Dark red */
+          --color-bg-5: rgba(107, 33, 168, 0.15); /* Dark purple */
+          --color-bg-6: rgba(194, 65, 12, 0.15); /* Dark orange */
+          --color-bg-7: rgba(190, 24, 93, 0.15); /* Dark pink */
+          --color-bg-8: rgba(8, 145, 178, 0.15); /* Dark cyan */
+          
+          /* Semantic Color Tokens (Dark Mode) */
+          --color-background: var(--color-charcoal-700);
+          --color-surface: var(--color-charcoal-800);
+          --color-text: var(--color-gray-200);
+          --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+          --color-primary: var(--color-teal-300);
+          --color-primary-hover: var(--color-teal-400);
+          --color-primary-active: var(--color-teal-800);
+          --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+          --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+          --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+          --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+          --color-error: var(--color-red-400);
+          --color-success: var(--color-teal-300);
+          --color-warning: var(--color-orange-400);
+          --color-info: var(--color-gray-300);
+          --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+          --color-btn-primary-text: var(--color-slate-900);
+          --color-card-border: rgba(var(--color-gray-400-rgb), 0.15);
+          --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+          --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+          --color-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+          --color-select-caret: rgba(var(--color-gray-200-rgb), 0.8);
+
+          /* Common style patterns - updated for dark mode */
+          --focus-ring: 0 0 0 3px var(--color-focus-ring);
+          --focus-outline: 2px solid var(--color-primary);
+          --status-bg-opacity: 0.15;
+          --status-border-opacity: 0.25;
+          --select-caret-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+          --select-caret-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+          /* RGB versions for dark mode */
+          --color-success-rgb: var(--color-teal-300-rgb);
+          --color-error-rgb: var(--color-red-400-rgb);
+          --color-warning-rgb: var(--color-orange-400-rgb);
+          --color-info-rgb: var(--color-gray-300-rgb);
+        }
+
+        [data-color-scheme="light"] {
+          /* RGB versions for opacity control (light mode) */
+          --color-brown-600-rgb: 94, 82, 64;
+          --color-teal-500-rgb: 33, 128, 141;
+          --color-slate-900-rgb: 19, 52, 59;
+          
+          /* Semantic Color Tokens (Light Mode) */
+          --color-background: var(--color-cream-50);
+          --color-surface: var(--color-cream-100);
+          --color-text: var(--color-slate-900);
+          --color-text-secondary: var(--color-slate-500);
+          --color-primary: var(--color-teal-500);
+          --color-primary-hover: var(--color-teal-600);
+          --color-primary-active: var(--color-teal-700);
+          --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+          --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+          --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+          --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+          --color-btn-primary-text: var(--color-cream-50);
+          --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+          --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+          --color-error: var(--color-red-500);
+          --color-success: var(--color-teal-500);
+          --color-warning: var(--color-orange-500);
+          --color-info: var(--color-slate-500);
+          --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+
+          /* RGB versions for light mode */
+          --color-success-rgb: var(--color-teal-500-rgb);
+          --color-error-rgb: var(--color-red-500-rgb);
+          --color-warning-rgb: var(--color-orange-500-rgb);
+          --color-info-rgb: var(--color-slate-500-rgb);
+        }
+
+        /* Base styles */
+        html {
+          font-size: var(--font-size-base);
+          font-family: var(--font-family-base);
+          line-height: var(--line-height-normal);
+          color: var(--color-text);
+          background-color: var(--color-background);
+          -webkit-font-smoothing: antialiased;
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          padding: 0;
+        }
+
+        *,
+        *::before,
+        *::after {
+          box-sizing: inherit;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+          margin: 0;
+          font-weight: var(--font-weight-semibold);
+          line-height: var(--line-height-tight);
+          color: var(--color-text);
+          letter-spacing: var(--letter-spacing-tight);
+        }
+
+        h1 {
+          font-size: var(--font-size-4xl);
+        }
+        h2 {
+          font-size: var(--font-size-3xl);
+        }
+        h3 {
+          font-size: var(--font-size-2xl);
+        }
+        h4 {
+          font-size: var(--font-size-xl);
+        }
+        h5 {
+          font-size: var(--font-size-lg);
+        }
+        h6 {
+          font-size: var(--font-size-md);
+        }
+
+        p {
+          margin: 0 0 var(--space-16) 0;
+        }
+
+        a {
+          color: var(--color-primary);
+          text-decoration: none;
+          transition: color var(--duration-fast) var(--ease-standard);
+        }
+
+        a:hover {
+          color: var(--color-primary-hover);
+        }
+
+        code,
+        pre {
+          font-family: var(--font-family-mono);
+          font-size: calc(var(--font-size-base) * 0.95);
+          background-color: var(--color-secondary);
+          border-radius: var(--radius-sm);
+        }
+
+        code {
+          padding: var(--space-1) var(--space-4);
+        }
+
+        pre {
+          padding: var(--space-16);
+          margin: var(--space-16) 0;
+          overflow: auto;
+          border: 1px solid var(--color-border);
+        }
+
+        pre code {
+          background: none;
+          padding: 0;
+        }
+
+        /* Buttons */
+        .btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: var(--space-8) var(--space-16);
+          border-radius: var(--radius-base);
+          font-size: var(--font-size-base);
+          font-weight: 500;
+          line-height: 1.5;
+          cursor: pointer;
+          transition: all var(--duration-normal) var(--ease-standard);
+          border: none;
+          text-decoration: none;
+          position: relative;
+        }
+
+        .btn:focus-visible {
+          outline: none;
+          box-shadow: var(--focus-ring);
+        }
+
+        .btn--primary {
+          background: var(--color-primary);
+          color: var(--color-btn-primary-text);
+        }
+
+        .btn--primary:hover {
+          background: var(--color-primary-hover);
+        }
+
+        .btn--primary:active {
+          background: var(--color-primary-active);
+        }
+
+        .btn--secondary {
+          background: var(--color-secondary);
+          color: var(--color-text);
+        }
+
+        .btn--secondary:hover {
+          background: var(--color-secondary-hover);
+        }
+
+        .btn--secondary:active {
+          background: var(--color-secondary-active);
+        }
+
+        .btn--outline {
+          background: transparent;
+          border: 1px solid var(--color-border);
+          color: var(--color-text);
+        }
+
+        .btn--outline:hover {
+          background: var(--color-secondary);
+        }
+
+        .btn--sm {
+          padding: var(--space-4) var(--space-12);
+          font-size: var(--font-size-sm);
+          border-radius: var(--radius-sm);
+        }
+
+        .btn--lg {
+          padding: var(--space-10) var(--space-20);
+          font-size: var(--font-size-lg);
+          border-radius: var(--radius-md);
+        }
+
+        .btn--full-width {
+          width: 100%;
+        }
+
+        .btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        /* Form elements */
+        .form-control {
+          display: block;
+          width: 100%;
+          padding: var(--space-8) var(--space-12);
+          font-size: var(--font-size-md);
+          line-height: 1.5;
+          color: var(--color-text);
+          background-color: var(--color-surface);
+          border: 1px solid var(--color-border);
+          border-radius: var(--radius-base);
+          transition: border-color var(--duration-fast) var(--ease-standard),
+            box-shadow var(--duration-fast) var(--ease-standard);
+        }
+
+        textarea.form-control {
+          font-family: var(--font-family-base);
+          font-size: var(--font-size-base);
+        }
+
+        select.form-control {
+          padding: var(--space-8) var(--space-12);
+          -webkit-appearance: none;
+          -moz-appearance: none;
+          appearance: none;
+          background-image: var(--select-caret-light);
+          background-repeat: no-repeat;
+          background-position: right var(--space-12) center;
+          background-size: 16px;
+          padding-right: var(--space-32);
+        }
+
+        /* Add a dark mode specific caret */
+        @media (prefers-color-scheme: dark) {
+          select.form-control {
+            background-image: var(--select-caret-dark);
+          }
+        }
+
+        /* Also handle data-color-scheme */
+        [data-color-scheme="dark"] select.form-control {
+          background-image: var(--select-caret-dark);
+        }
+
+        [data-color-scheme="light"] select.form-control {
+          background-image: var(--select-caret-light);
+        }
+
+        .form-control:focus {
+          border-color: var(--color-primary);
+          outline: var(--focus-outline);
+        }
+
+        .form-label {
+          display: block;
+          margin-bottom: var(--space-8);
+          font-weight: var(--font-weight-medium);
+          font-size: var(--font-size-sm);
+        }
+
+        .form-group {
+          margin-bottom: var(--space-16);
+        }
+
+        /* Card component */
+        .card {
+          background-color: var(--color-surface);
+          border-radius: var(--radius-lg);
+          border: 1px solid var(--color-card-border);
+          box-shadow: var(--shadow-sm);
+          overflow: hidden;
+          transition: box-shadow var(--duration-normal) var(--ease-standard);
+        }
+
+        .card:hover {
+          box-shadow: var(--shadow-md);
+        }
+
+        .card__body {
+          padding: var(--space-16);
+        }
+
+        .card__header,
+        .card__footer {
+          padding: var(--space-16);
+          border-bottom: 1px solid var(--color-card-border-inner);
+        }
+
+        /* Status indicators - simplified with CSS variables */
+        .status {
+          display: inline-flex;
+          align-items: center;
+          padding: var(--space-6) var(--space-12);
+          border-radius: var(--radius-full);
+          font-weight: var(--font-weight-medium);
+          font-size: var(--font-size-sm);
+        }
+
+        .status--success {
+          background-color: rgba(
+            var(--color-success-rgb, 33, 128, 141),
+            var(--status-bg-opacity)
+          );
+          color: var(--color-success);
+          border: 1px solid
+            rgba(var(--color-success-rgb, 33, 128, 141), var(--status-border-opacity));
+        }
+
+        .status--error {
+          background-color: rgba(
+            var(--color-error-rgb, 192, 21, 47),
+            var(--status-bg-opacity)
+          );
+          color: var(--color-error);
+          border: 1px solid
+            rgba(var(--color-error-rgb, 192, 21, 47), var(--status-border-opacity));
+        }
+
+        .status--warning {
+          background-color: rgba(
+            var(--color-warning-rgb, 168, 75, 47),
+            var(--status-bg-opacity)
+          );
+          color: var(--color-warning);
+          border: 1px solid
+            rgba(var(--color-warning-rgb, 168, 75, 47), var(--status-border-opacity));
+        }
+
+        .status--info {
+          background-color: rgba(
+            var(--color-info-rgb, 98, 108, 113),
+            var(--status-bg-opacity)
+          );
+          color: var(--color-info);
+          border: 1px solid
+            rgba(var(--color-info-rgb, 98, 108, 113), var(--status-border-opacity));
+        }
+
+        /* Container layout */
+        .container {
+          width: 100%;
+          margin-right: auto;
+          margin-left: auto;
+          padding-right: var(--space-16);
+          padding-left: var(--space-16);
+        }
+
+        @media (min-width: 640px) {
+          .container {
+            max-width: var(--container-sm);
+          }
+        }
+        @media (min-width: 768px) {
+          .container {
+            max-width: var(--container-md);
+          }
+        }
+        @media (min-width: 1024px) {
+          .container {
+            max-width: var(--container-lg);
+          }
+        }
+        @media (min-width: 1280px) {
+          .container {
+            max-width: var(--container-xl);
+          }
+        }
+
+        /* Utility classes */
+        .flex {
+          display: flex;
+        }
+        .flex-col {
+          flex-direction: column;
+        }
+        .items-center {
+          align-items: center;
+        }
+        .justify-center {
+          justify-content: center;
+        }
+        .justify-between {
+          justify-content: space-between;
+        }
+        .gap-4 {
+          gap: var(--space-4);
+        }
+        .gap-8 {
+          gap: var(--space-8);
+        }
+        .gap-16 {
+          gap: var(--space-16);
+        }
+
+        .m-0 {
+          margin: 0;
+        }
+        .mt-8 {
+          margin-top: var(--space-8);
+        }
+        .mb-8 {
+          margin-bottom: var(--space-8);
+        }
+        .mx-8 {
+          margin-left: var(--space-8);
+          margin-right: var(--space-8);
+        }
+        .my-8 {
+          margin-top: var(--space-8);
+          margin-bottom: var(--space-8);
+        }
+
+        .p-0 {
+          padding: 0;
+        }
+        .py-8 {
+          padding-top: var(--space-8);
+          padding-bottom: var(--space-8);
+        }
+        .px-8 {
+          padding-left: var(--space-8);
+          padding-right: var(--space-8);
+        }
+        .py-16 {
+          padding-top: var(--space-16);
+          padding-bottom: var(--space-16);
+        }
+        .px-16 {
+          padding-left: var(--space-16);
+          padding-right: var(--space-16);
+        }
+
+        .block {
+          display: block;
+        }
+        .hidden {
+          display: none;
+        }
+
+        /* Accessibility */
+        .sr-only {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border-width: 0;
+        }
+
+        :focus-visible {
+          outline: var(--focus-outline);
+          outline-offset: 2px;
+        }
+
+        /* Dark mode specifics */
+        [data-color-scheme="dark"] .btn--outline {
+          border: 1px solid var(--color-border-secondary);
+        }
+
+        @font-face {
+          font-family: 'FKGroteskNeue';
+          src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2')
+            format('woff2');
+        }
+
+        /* END PERPLEXITY DESIGN SYSTEM */
+        /* Custom styles for DSA Algorithm Visualiser */
+
+        /* Header Styling */
+        .header {
+          background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-teal-600) 50%, var(--color-slate-900) 100%);
+          color: var(--color-white);
+          padding: var(--space-32) 0;
+          text-align: center;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .header::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.1);
+          z-index: 1;
+        }
+
+        .header .container {
+          position: relative;
+          z-index: 2;
+        }
+
+        .main-title {
+          font-size: var(--font-size-4xl);
+          font-weight: var(--font-weight-bold);
+          margin-bottom: var(--space-8);
+          letter-spacing: var(--letter-spacing-tight);
+          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+          font-size: var(--font-size-xl);
+          font-weight: var(--font-weight-medium);
+          opacity: 0.9;
+          margin: 0;
+        }
+
+        /* Mode Selection */
+        .mode-selection {
+          padding: var(--space-24) 0;
+          background: var(--color-bg-2);
+          border-bottom: 1px solid var(--color-border);
+        }
+
+        .mode-buttons {
+          display: flex;
+          justify-content: center;
+          gap: var(--space-16);
+          flex-wrap: wrap;
+        }
+
+        /* Main Controls */
+        .main-controls {
+          padding: var(--space-32) 0;
+          background: var(--color-bg-1);
+        }
+
+        .control-buttons {
+          display: flex;
+          justify-content: center;
+          gap: var(--space-24);
+          flex-wrap: wrap;
+        }
+
+        /* Manual Mode Tools */
+        .manual-tools {
+          padding: var(--space-24) 0;
+          background: var(--color-bg-3);
+          border-bottom: 1px solid var(--color-border);
+          transition: all var(--duration-normal) var(--ease-standard);
+        }
+
+        .tool-buttons {
+          display: flex;
+          justify-content: center;
+          gap: var(--space-12);
+          flex-wrap: wrap;
+          margin-bottom: var(--space-16);
+        }
+
+        .tool-btn {
+          transition: all var(--duration-normal) var(--ease-standard);
+          position: relative;
+        }
+
+        .tool-btn.active {
+          background: var(--color-primary);
+          color: var(--color-btn-primary-text);
+          transform: translateY(-1px);
+          box-shadow: var(--shadow-md);
+        }
+
+        .tool-btn:not(.active):hover {
+          transform: translateY(-1px);
+        }
+
+        .tool-info {
+          text-align: center;
+          max-width: 600px;
+          margin: 0 auto;
+          padding: var(--space-12);
+          background: var(--color-surface);
+          border-radius: var(--radius-base);
+          border: 1px solid var(--color-border);
+        }
+
+        .tool-info p {
+          margin: 0;
+          font-size: var(--font-size-sm);
+          color: var(--color-text-secondary);
+        }
+
+        /* Content Grid */
+        .main-content {
+          padding: var(--space-32) 0;
+        }
+
+        .content-grid {
+          display: grid;
+          grid-template-columns: 2fr 1fr;
+          gap: var(--space-24);
+          margin-bottom: var(--space-24);
+        }
+
+        @media (max-width: 768px) {
+          .content-grid {
+            grid-template-columns: 1fr;
+          }
+          
+          .control-buttons {
+            flex-direction: column;
+            align-items: center;
+          }
+          
+          .mode-buttons {
+            flex-direction: column;
+            align-items: center;
+          }
+          
+          .tool-buttons {
+            justify-content: center;
+          }
+        }
+
+        /* Visualization Section */
+        .visualization-section {
+          min-height: 500px;
+        }
+
+        .viz-controls {
+          display: flex;
+          gap: var(--space-12);
+          flex-wrap: wrap;
+        }
+
+        .card__header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: var(--space-16);
+        }
+
+        /* Graph Canvas */
+        #graphCanvas {
+          border: 2px solid var(--color-border);
+          border-radius: var(--radius-base);
+          background: var(--color-surface);
+          transition: all var(--duration-normal) var(--ease-standard);
+          cursor: default;
+        }
+
+        #graphCanvas.tool-node {
+          cursor: copy;
+        }
+
+        #graphCanvas.tool-edge {
+          cursor: crosshair;
+        }
+
+        #graphCanvas.tool-start {
+          cursor: pointer;
+        }
+
+        #graphCanvas.tool-end {
+          cursor: not-allowed;
+        }
+
+        /* Control Panel */
+        .control-panel {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-16);
+        }
+
+        .demo-only {
+          transition: opacity var(--duration-normal) var(--ease-standard);
+        }
+
+        .demo-only.hidden {
+          opacity: 0.3;
+          pointer-events: none;
+        }
+
+        .slider {
+          width: 100%;
+          height: 8px;
+          border-radius: var(--radius-full);
+          background: var(--color-secondary);
+          outline: none;
+          opacity: 0.7;
+          transition: opacity var(--duration-fast);
+          cursor: pointer;
+        }
+
+        .slider:hover {
+          opacity: 1;
+        }
+
+        .slider::-webkit-slider-thumb {
+          appearance: none;
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          background: var(--color-primary);
+          cursor: pointer;
+          transition: all var(--duration-fast);
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+          transform: scale(1.1);
+          box-shadow: var(--focus-ring);
+        }
+
+        .slider::-moz-range-thumb {
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          background: var(--color-primary);
+          cursor: pointer;
+          border: none;
+        }
+
+        /* Complexity Info */
+        .complexity-info p {
+          margin-bottom: var(--space-8);
+          font-size: var(--font-size-sm);
+        }
+
+        .complexity-info strong {
+          color: var(--color-primary);
+        }
+
+        /* Step Explanation */
+        .step-explanation-section {
+          margin-bottom: var(--space-24);
+        }
+
+        .step-text {
+          font-size: var(--font-size-base);
+          line-height: var(--line-height-normal);
+          padding: var(--space-16);
+          background: var(--color-bg-3);
+          border-radius: var(--radius-base);
+          border-left: 4px solid var(--color-success);
+          min-height: 60px;
+          display: flex;
+          align-items: center;
+          transition: all var(--duration-normal) var(--ease-standard);
+          white-space: pre-line;
+        }
+
+        /* Real-time Algorithm Table */
+        .algorithm-table-section {
+          margin-bottom: var(--space-24);
+        }
+
+        .table-container {
+          overflow-x: auto;
+          border-radius: var(--radius-base);
+          border: 1px solid var(--color-border);
+        }
+
+        .algorithm-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: var(--font-size-sm);
+          background: var(--color-surface);
+        }
+
+        .algorithm-table th {
+          background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-teal-600) 100%);
+          color: var(--color-white);
+          padding: var(--space-12) var(--space-16);
+          text-align: left;
+          font-weight: var(--font-weight-semibold);
+          font-size: var(--font-size-sm);
+          border-bottom: 2px solid var(--color-primary);
+        }
+
+        .algorithm-table th:first-child {
+          border-top-left-radius: var(--radius-base);
+        }
+
+        .algorithm-table th:last-child {
+          border-top-right-radius: var(--radius-base);
+        }
+
+        .algorithm-table td {
+          padding: var(--space-10) var(--space-16);
+          border-bottom: 1px solid var(--color-border);
+          transition: all var(--duration-fast) var(--ease-standard);
+        }
+
+        .algorithm-table tbody tr:nth-child(even) {
+          background: var(--color-bg-1);
+        }
+
+        .algorithm-table tbody tr:hover {
+          background: var(--color-bg-2);
+        }
+
+        .algorithm-table tbody tr.current-row {
+          background: var(--color-bg-4);
+          border-left: 4px solid var(--color-primary);
+          animation: gentleHighlight 2s ease-in-out infinite;
+        }
+
+        .algorithm-table tbody tr.current-row td {
+          font-weight: var(--font-weight-medium);
+          color: var(--color-text);
+        }
+
+        .algorithm-table .no-data {
+          text-align: center;
+          color: var(--color-text-secondary);
+          font-style: italic;
+          padding: var(--space-20);
+        }
+
+        .algorithm-table .key-infinity {
+          color: var(--color-text-secondary);
+          font-family: var(--font-family-mono);
+        }
+
+        .algorithm-table .key-value {
+          color: var(--color-primary);
+          font-weight: var(--font-weight-medium);
+          font-family: var(--font-family-mono);
+        }
+
+        .algorithm-table .parent-value {
+          color: var(--color-success);
+          font-weight: var(--font-weight-medium);
+        }
+
+        .algorithm-table .mst-true {
+          color: var(--color-success);
+          font-weight: var(--font-weight-semibold);
+        }
+
+        .algorithm-table .mst-false {
+          color: var(--color-text-secondary);
+        }
+
+        @keyframes gentleHighlight {
+          0%, 100% {
+            background: var(--color-bg-4);
+          }
+          50% {
+            background: var(--color-bg-3);
+          }
+        }
+
+        /* Results Section */
+        .results-content {
+          font-size: var(--font-size-base);
+          line-height: var(--line-height-normal);
+        }
+
+        .mst-edge {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: var(--space-12);
+          margin: var(--space-8) 0;
+          background: var(--color-bg-2);
+          border-radius: var(--radius-sm);
+          border-left: 3px solid var(--color-success);
+          transition: all var(--duration-fast);
+        }
+
+        .mst-edge:hover {
+          background: var(--color-bg-3);
+          transform: translateX(2px);
+        }
+
+        .total-weight {
+          font-size: var(--font-size-xl);
+          font-weight: var(--font-weight-semibold);
+          color: var(--color-primary);
+          text-align: center;
+          padding: var(--space-20);
+          background: var(--color-bg-1);
+          border-radius: var(--radius-base);
+          margin-top: var(--space-16);
+          border: 2px solid var(--color-primary);
+        }
+
+        /* Modal Styles */
+        .modal {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 1000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: var(--space-20);
+          opacity: 0;
+          transition: opacity var(--duration-normal) var(--ease-standard);
+        }
+
+        .modal.hidden {
+          display: none;
+          opacity: 0;
+        }
+
+        .modal:not(.hidden) {
+          opacity: 1;
+        }
+
+        .modal-backdrop {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.7);
+          backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+          position: relative;
+          background: var(--color-surface);
+          border-radius: var(--radius-lg);
+          box-shadow: var(--shadow-lg);
+          max-width: 900px;
+          width: 100%;
+          max-height: 85vh;
+          overflow-y: auto;
+          z-index: 1001;
+          transform: scale(0.95);
+          transition: transform var(--duration-normal) var(--ease-standard);
+        }
+
+        .modal:not(.hidden) .modal-content {
+          transform: scale(1);
+        }
+
+        .modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: var(--space-24);
+          border-bottom: 1px solid var(--color-border);
+          position: sticky;
+          top: 0;
+          background: var(--color-surface);
+          z-index: 10;
+        }
+
+        .modal-header h3 {
+          margin: 0;
+          color: var(--color-primary);
+          font-size: var(--font-size-2xl);
+        }
+
+        .modal-close {
+          background: none;
+          border: none;
+          font-size: var(--font-size-3xl);
+          color: var(--color-text-secondary);
+          cursor: pointer;
+          padding: 0;
+          width: 32px;
+          height: 32px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: var(--radius-full);
+          transition: all var(--duration-fast);
+        }
+
+        .modal-close:hover {
+          background: var(--color-secondary);
+          color: var(--color-text);
+          transform: scale(1.1);
+        }
+
+        .modal-body {
+          padding: var(--space-24);
+        }
+
+        .algorithm-section {
+          margin-bottom: var(--space-32);
+        }
+
+        .algorithm-section h4 {
+          color: var(--color-primary);
+          margin-bottom: var(--space-16);
+          font-size: var(--font-size-xl);
+        }
+
+        .algorithm-steps {
+          background: var(--color-bg-4);
+          padding: var(--space-20);
+          border-radius: var(--radius-base);
+          margin: var(--space-12) 0;
+          border: 1px solid var(--color-border);
+        }
+
+        .algorithm-steps li {
+          margin-bottom: var(--space-12);
+          padding-left: var(--space-8);
+          line-height: var(--line-height-normal);
+        }
+
+        .code-section h4 {
+          color: var(--color-primary);
+          margin-bottom: var(--space-16);
+          font-size: var(--font-size-xl);
+        }
+
+        .code-section pre {
+          background: var(--color-charcoal-800);
+          color: var(--color-cream-100);
+          padding: var(--space-24);
+          border-radius: var(--radius-base);
+          overflow-x: auto;
+          font-size: var(--font-size-sm);
+          line-height: 1.6;
+          border: 1px solid var(--color-border);
+          margin: 0;
+        }
+
+        .code-section code {
+          background: none;
+          padding: 0;
+          color: inherit;
+          font-family: var(--font-family-mono);
+        }
+
+        /* Graph Styling Classes - Updated for Gentle Animations */
+        .graph-node {
+          fill: var(--color-surface);
+          stroke: var(--color-primary);
+          stroke-width: 2;
+          transition: all var(--duration-normal) var(--ease-standard);
+          cursor: pointer;
+        }
+
+        .graph-node.selected {
+            stroke: var(--color-orange-400);
+            stroke-width: 4;
+            filter: drop-shadow(0 0 8px rgba(var(--color-orange-400-rgb), 0.7));
+        }
+
+        .graph-node.visited {
+          fill: var(--color-success);
+          stroke: var(--color-success);
+          stroke-width: 3;
+        }
+
+        .graph-node.current {
+          fill: var(--color-error);
+          stroke: var(--color-error);
+          stroke-width: 4;
+          animation: gentleFade 2s ease-in-out infinite;
+        }
+
+        .graph-node.start-node {
+          fill: var(--color-warning);
+          stroke: var(--color-warning);
+          stroke-width: 4;
+          animation: gentlePulse 2s ease-in-out infinite;
+        }
+
+        .graph-node:hover {
+          stroke-width: 3;
+          filter: drop-shadow(0 0 6px rgba(var(--color-primary-rgb, 33, 128, 141), 0.4));
+        }
+
+        .graph-edge {
+          stroke: var(--color-border);
+          stroke-width: 2;
+          transition: all var(--duration-normal) var(--ease-standard);
+        }
+
+        .graph-edge.mst {
+          stroke: var(--color-teal-600);
+          stroke-width: 5;
+          filter: drop-shadow(0 0 6px rgba(var(--color-teal-500-rgb), 0.6));
+          animation: gentleGlow 2s ease-in-out infinite alternate;
+        }
+
+        .graph-edge.candidate {
+          stroke: var(--color-orange-400);
+          stroke-width: 4;
+          stroke-dasharray: 8,4;
+          animation: softPulse 1.5s ease-in-out infinite;
+        }
+
+        .graph-edge.selected {
+          stroke: var(--color-teal-300);
+          stroke-width: 6;
+          filter: drop-shadow(0 0 12px rgba(var(--color-teal-300-rgb), 0.9));
+          animation: gentleHighlight 1s ease-in-out;
+        }
+
+        /* Gentle Animation Keyframes - No Bouncing or Jarring Movements */
+        @keyframes gentleFade {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.3;
+          }
+        }
+
+        @keyframes gentlePulse {
+          0%, 100% {
+            opacity: 0.7;
+          }
+          50% {
+            opacity: 1;
+          }
+        }
+
+        @keyframes softPulse {
+          0%, 100% {
+            stroke-opacity: 0.5;
+          }
+          50% {
+            stroke-opacity: 0.8;
+          }
+        }
+
+        @keyframes gentleGlow {
+          from {
+            filter: drop-shadow(0 0 4px rgba(var(--color-teal-500-rgb), 0.4));
+          }
+          to {
+            filter: drop-shadow(0 0 8px rgba(var(--color-teal-500-rgb), 0.8));
+          }
+        }
+
+        .edge-weight {
+          fill: var(--color-text);
+          font-size: var(--font-size-sm);
+          font-weight: var(--font-weight-semibold);
+          text-anchor: middle;
+          dominant-baseline: middle;
+          transition: all var(--duration-fast);
+        }
+
+        .edge-weight.candidate {
+          fill: var(--color-orange-500);
+          font-size: var(--font-size-base);
+          font-weight: var(--font-weight-bold);
+          animation: gentleScale 1.5s ease-in-out infinite;
+        }
+
+        .edge-weight.selected {
+          fill: var(--color-teal-600);
+          font-size: var(--font-size-lg);
+          font-weight: var(--font-weight-bold);
+        }
+
+        @keyframes gentleScale {
+          0%, 100% {
+            transform: scale(1);
+          }
+          50% {
+            transform: scale(1.1);
+          }
+        }
+
+        .edge-weight:hover {
+          fill: var(--color-primary);
+          font-size: var(--font-size-base);
+        }
+
+        .edge-weight-bg {
+          fill: var(--color-surface);
+          stroke: var(--color-border);
+          stroke-width: 1;
+          transition: all var(--duration-fast);
+        }
+
+        .edge-weight-bg.candidate {
+          fill: var(--color-orange-400);
+          stroke: var(--color-orange-500);
+          stroke-width: 2;
+          opacity: 0.9;
+        }
+
+        .edge-weight-bg.selected {
+          fill: var(--color-teal-300);
+          stroke: var(--color-teal-600);
+          stroke-width: 3;
+          opacity: 0.9;
+        }
+
+        .edge-weight:hover + .edge-weight-bg,
+        .edge-weight-bg:hover {
+          fill: var(--color-bg-1);
+          stroke: var(--color-primary);
+          stroke-width: 2;
+        }
+
+        .node-label {
+          fill: var(--color-text);
+          font-size: var(--font-size-lg);
+          font-weight: var(--font-weight-semibold);
+          text-anchor: middle;
+          dominant-baseline: middle;
+          pointer-events: none;
+        }
+
+        /* Animation Classes */
+        .fade-in {
+          animation: fadeIn var(--duration-normal) var(--ease-standard);
+        }
+
+        .slide-in {
+          animation: slideIn var(--duration-normal) var(--ease-standard);
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(-10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes slideIn {
+          from {
+            transform: translateY(-20px);
+            opacity: 0;
+          }
+          to {
+            transform: translateY(0);
+            opacity: 1;
+          }
+        }
+
+        /* Status Classes */
+        .status--running {
+          background-color: rgba(var(--color-warning-rgb), 0.15);
+          color: var(--color-warning);
+          border: 1px solid rgba(var(--color-warning-rgb), 0.25);
+        }
+
+        .status--completed {
+          background-color: rgba(var(--color-success-rgb), 0.15);
+          color: var(--color-success);
+          border: 1px solid rgba(var(--color-success-rgb), 0.25);
+        }
+
+        /* Button States */
+        .btn:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+          transform: none;
+        }
+
+        .btn:disabled:hover {
+          background: var(--color-primary);
+          transform: none;
+        }
+
+        /* Manual Mode Styles */
+        .preview-node {
+          fill: var(--color-warning);
+          stroke: var(--color-warning);
+          stroke-width: 2;
+          opacity: 0.7;
+          stroke-dasharray: 4,4;
+          animation: gentlePulse 1s ease-in-out infinite;
+        }
+
+        .preview-edge {
+          stroke: var(--color-warning);
+          stroke-width: 3;
+          stroke-dasharray: 6,6;
+          opacity: 0.7;
+          animation: gentlePulse 1s ease-in-out infinite;
+        }
+
+        .temp-edge {
+          stroke: var(--color-info);
+          stroke-width: 2;
+          stroke-dasharray: 4,4;
+          opacity: 0.6;
+        }
+
+        /* Edge Input Modal */
+        .edge-input-modal {
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: var(--color-surface);
+          border: 2px solid var(--color-border);
+          border-radius: var(--radius-lg);
+          padding: var(--space-24);
+          box-shadow: var(--shadow-lg);
+          z-index: 1100;
+          min-width: 300px;
+        }
+
+        .edge-input-modal h4 {
+          margin: 0 0 var(--space-16) 0;
+          color: var(--color-primary);
+        }
+
+        .edge-input-modal .form-group {
+          margin-bottom: var(--space-16);
+        }
+
+        .edge-input-modal .button-group {
+          display: flex;
+          gap: var(--space-12);
+          justify-content: flex-end;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+          .main-title {
+            font-size: var(--font-size-3xl);
+          }
+          
+          .subtitle {
+            font-size: var(--font-size-lg);
+          }
+          
+          .viz-controls {
+            justify-content: center;
+          }
+          
+          .modal-content {
+            margin: var(--space-16);
+            max-height: 90vh;
+            max-width: calc(100vw - 32px);
+          }
+          
+          .modal-body {
+            padding: var(--space-16);
+          }
+          
+          .code-section pre {
+            font-size: var(--font-size-xs);
+            padding: var(--space-16);
+          }
+          
+          .algorithm-steps {
+            padding: var(--space-16);
+          }
+          
+          .mst-edge {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-4);
+          }
+          
+          .step-text {
+            font-size: var(--font-size-sm);
+          }
+          
+          .algorithm-table {
+            font-size: var(--font-size-xs);
+          }
+          
+          .algorithm-table th,
+          .algorithm-table td {
+            padding: var(--space-8) var(--space-12);
+          }
+        }
+
+        @media (max-width: 480px) {
+          .control-buttons .btn {
+            width: 100%;
+            max-width: 300px;
+          }
+          
+          .viz-controls {
+            flex-direction: column;
+          }
+          
+          .viz-controls .btn {
+            width: 100%;
+          }
+          
+          .tool-buttons {
+            flex-direction: column;
+            align-items: center;
+          }
+          
+          .tool-buttons .btn {
+            width: 100%;
+            max-width: 250px;
+          }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <h1 class="main-title">DSA Algorithm Visualiser</h1>
+            <h2 class="subtitle">Graph Traversal - Enhanced Prim's Algorithm</h2>
+        </div>
+    </header>
+
+    <!-- Mode Selection -->
+    <section class="mode-selection">
+        <div class="container">
+            <div class="mode-buttons">
+                <button class="btn btn--primary btn--lg" id="demoMode">
+                    Demo Mode
+                </button>
+                <button class="btn btn--outline btn--lg" id="manualMode">
+                    Use Manual Mode Instead
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Control Buttons -->
+    <section class="main-controls">
+        <div class="container">
+            <div class="control-buttons">
+                <button class="btn btn--primary btn--lg" id="startDemo">
+                    Start Interactive Demo
+                </button>
+                <button class="btn btn--outline btn--lg" id="viewCode">
+                    View Algorithm Code
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Manual Mode Tools -->
+    <section class="manual-tools hidden" id="manualTools">
+        <div class="container">
+            <div class="tool-buttons">
+                <button class="btn btn--secondary tool-btn" id="createNodeTool" data-tool="node">
+                    ⊕ Create Node
+                </button>
+                <button class="btn btn--secondary tool-btn" id="createEdgeTool" data-tool="edge">
+                    ↔ Create Edge
+                </button>
+                <button class="btn btn--secondary tool-btn" id="setStartTool" data-tool="start">
+                    🎯 Set Start Node
+                </button>
+                <button class="btn btn--secondary tool-btn" id="setEndTool" data-tool="end">
+                    🏁 Set End Node
+                </button>
+                <button class="btn btn--outline" id="clearGraph">
+                    🗑 Clear Graph
+                </button>
+                <button class="btn btn--primary" id="switchToDemo">
+                    Switch to Demo Mode
+                </button>
+            </div>
+            <div class="tool-info">
+                <p id="toolDescription">Select a tool above to start building your graph</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="content-grid">
+                <!-- Visualization Area -->
+                <div class="visualization-section">
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Enhanced Graph Visualization</h3>
+                            <div class="viz-controls">
+                                <button class="btn btn--primary" id="runVisualization">Run Visualization</button>
+                                <button class="btn btn--secondary" id="pauseResume">Pause</button>
+                                <button class="btn btn--outline" id="restart">Restart</button>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <svg id="graphCanvas" width="100%" height="400" viewBox="0 0 800 400"></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Panel -->
+                <div class="control-panel">
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Animation Controls</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="form-group">
+                                <label class="form-label">Animation Speed: <span id="speedValue">1x</span></label>
+                                <input type="range" class="slider" id="speedSlider" min="1" max="5" value="1" step="1">
+                            </div>
+                            <div class="form-group demo-only">
+                                <label class="form-label">Graph Size: <span id="sizeValue">5</span> vertices</label>
+                                <input type="range" class="slider" id="sizeSlider" min="5" max="10" value="5" step="1">
+                            </div>
+                            <div class="form-group demo-only">
+                                <button class="btn btn--secondary btn--full-width" id="generateGraph">Generate New Graph</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Animation Legend -->
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Animation Legend</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="complexity-info">
+                                <p><strong>🔴 Red (Fading):</strong> Current node</p>
+                                <p><strong>🟢 Green:</strong> MST vertices</p>
+                                <p><strong>🟠 Orange (Soft pulse):</strong> Candidate edges</p>
+                                <p><strong>🔵 Blue:</strong> Selected MST edges</p>
+                                <p><strong>💭 Thinking Process:</strong> Shows algorithm's decision-making</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Time Complexity Info -->
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Algorithm Complexity</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="complexity-info">
+                                <p><strong>Time Complexity:</strong></p>
+                                <p>O(V²) using adjacency matrix</p>
+                                <p>O((V+E)logV) using priority queue</p>
+                                <p>O(V + ElogV) using Fibonacci heap</p>
+                                <p><strong>Space Complexity:</strong> O(V)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Step Explanation -->
+            <div class="step-explanation-section">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Algorithm Steps & Thinking Process</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="stepExplanation" class="step-text">
+                            Click "Demo Mode" to load a sample graph, or "Use Manual Mode Instead" to create your own graph.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Algorithm Table -->
+            <div class="algorithm-table-section">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Real-time Algorithm State</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="table-container">
+                            <table id="algorithmTable" class="algorithm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Node</th>
+                                        <th>Key</th>
+                                        <th>Parent</th>
+                                        <th>In MST</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="algorithmTableBody">
+                                    <tr>
+                                        <td colspan="4" class="no-data">Load a graph to see algorithm state</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Minimum Spanning Tree Results</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="results" class="results-content">
+                            <p>Run the algorithm to see the Minimum Spanning Tree results with detailed edge selection process.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Algorithm Code Modal -->
+    <div class="modal hidden" id="codeModal">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Enhanced Prim's Algorithm - C++ Implementation</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="algorithm-section">
+                    <h4>Enhanced Algorithm Steps:</h4>
+                    <ol class="algorithm-steps">
+                        <li><strong>Initialize:</strong> Set key[source] = 0, all other keys = ∞</li>
+                        <li><strong>Analyze:</strong> Consider all edges from current MST to unvisited vertices</li>
+                        <li><strong>Compare:</strong> Display all candidate edges with their weights</li>
+                        <li><strong>Select:</strong> Choose the minimum weight edge (greedy choice)</li>
+                        <li><strong>Add:</strong> Include selected vertex and edge in MST</li>
+                        <li><strong>Update:</strong> Update keys of vertices adjacent to newly added vertex</li>
+                        <li><strong>Repeat:</strong> Continue until all vertices are in MST</li>
+                    </ol>
+                </div>
+                <div class="code-section">
+                    <h4>C++ Implementation with Real-time Table:</h4>
+                    <pre><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+class PrimMST {
+private:
+    int V;
+    vector&lt;vector&lt;int&gt;&gt; graph;
+    vector&lt;int&gt; key, parent;
+    vector&lt;bool&gt; inMST;
+    
+public:
+    PrimMST(int vertices) : V(vertices) {
+        graph.resize(V, vector&lt;int&gt;(V, 0));
+        key.resize(V, INT_MAX);
+        parent.resize(V, -1);
+        inMST.resize(V, false);
+    }
+    
+    void addEdge(int u, int v, int weight) {
+        graph[u][v] = weight;
+        graph[v][u] = weight;
+    }
+    
+    int minKey() {
+        int min = INT_MAX, min_index = -1;
+        
+        for (int v = 0; v &lt; V; v++) {
+            if (!inMST[v] &amp;&amp; key[v] &lt; min) {
+                min = key[v];
+                min_index = v;
+            }
+        }
+        return min_index;
+    }
+    
+    void printTable() {
+        cout &lt;&lt; "\n=== Real-time Algorithm Table ===" &lt;&lt; endl;
+        cout &lt;&lt; "Node\tKey\tParent\tIn MST" &lt;&lt; endl;
+        for (int i = 0; i &lt; V; i++) {
+            cout &lt;&lt; char('A' + i) &lt;&lt; "\t";
+            cout &lt;&lt; (key[i] == INT_MAX ? "∞" : to_string(key[i])) &lt;&lt; "\t";
+            cout &lt;&lt; (parent[i] == -1 ? "-" : string(1, char('A' + parent[i]))) &lt;&lt; "\t";
+            cout &lt;&lt; (inMST[i] ? "true" : "false") &lt;&lt; endl;
+        }
+        cout &lt;&lt; endl;
+    }
+    
+    void primMST() {
+        key[0] = 0;  // Start from vertex 0
+        
+        cout &lt;&lt; "\n=== Prim's Algorithm with Real-time Table ===" &lt;&lt; endl;
+        printTable();  // Show initial state
+        
+        for (int count = 0; count &lt; V - 1; count++) {
+            int u = minKey();
+            inMST[u] = true;
+            
+            cout &lt;&lt; "\nStep " &lt;&lt; (count + 1) &lt;&lt; ": Selected vertex " 
+                 &lt;&lt; char('A' + u) &lt;&lt; " (key = " &lt;&lt; key[u] &lt;&lt; ")" &lt;&lt; endl;
+            
+            // Update key values of adjacent vertices
+            for (int v = 0; v &lt; V; v++) {
+                if (graph[u][v] &amp;&amp; !inMST[v] &amp;&amp; graph[u][v] &lt; key[v]) {
+                    cout &lt;&lt; "  Updating: key[" &lt;&lt; char('A' + v) 
+                         &lt;&lt; "] = " &lt;&lt; graph[u][v] &lt;&lt; ", parent = " &lt;&lt; char('A' + u) &lt;&lt; endl;
+                    parent[v] = u;
+                    key[v] = graph[u][v];
+                }
+            }
+            
+            printTable();  // Show updated state
+        }
+        
+        // Print final MST
+        cout &lt;&lt; "\n=== Final Minimum Spanning Tree ===" &lt;&lt; endl;
+        int totalWeight = 0;
+        for (int i = 1; i &lt; V; i++) {
+            cout &lt;&lt; char('A' + parent[i]) &lt;&lt; " - " &lt;&lt; char('A' + i) 
+                 &lt;&lt; " (weight: " &lt;&lt; graph[i][parent[i]] &lt;&lt; ")" &lt;&lt; endl;
+            totalWeight += graph[i][parent[i]];
+        }
+        cout &lt;&lt; "Total MST Weight: " &lt;&lt; totalWeight &lt;&lt; endl;
+    }
+};
+
+int main() {
+    PrimMST mst(5);
+    
+    // Add edges (same as visualization)
+    mst.addEdge(0, 1, 4); // A-B
+    mst.addEdge(0, 2, 2); // A-C  
+    mst.addEdge(1, 2, 1); // B-C
+    mst.addEdge(1, 3, 5); // B-D
+    mst.addEdge(2, 3, 8); // C-D
+    mst.addEdge(2, 4, 10); // C-E
+    mst.addEdge(3, 4, 2); // D-E
+    
+    mst.primMST();
+    return 0;
+}</code></pre>
+                </div>
+                <div class="algorithm-section">
+                    <h4>Key Insights:</h4>
+                    <ul class="algorithm-steps">
+                        <li><strong>Greedy Strategy:</strong> Always select the minimum weight edge connecting MST to a new vertex</li>
+                        <li><strong>Cut Property:</strong> The minimum weight edge crossing any cut is safe to add to MST</li>
+                        <li><strong>Optimal Substructure:</strong> MST contains optimal sub-MSTs</li>
+                        <li><strong>Real-time Table:</strong> Track algorithm state for better understanding</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DSA Algorithm Visualizer - Enhanced Prim's Algorithm with Manual Mode
+
+        class PrimVisualizer {
+            constructor() {
+                this.graph = {
+                    vertices: [],
+                    edges: [],
+                    adjacencyMatrix: []
+                };
+                this.mst = [];
+                this.currentStep = 0;
+                this.isRunning = false;
+                this.isPaused = false;
+                this.speed = 1;
+                this.graphSize = 5;
+                this.animationId = null;
+                
+                // Algorithm state
+                this.visited = new Set();
+                this.keys = {};
+                this.parent = {};
+                this.totalWeight = 0;
+                this.startVertex = null;
+                
+                // Enhanced animation states
+                this.candidateEdges = [];
+                this.selectedEdge = null;
+                this.currentPhase = 'idle';
+                this.currentVertex = null;
+                
+                // Mode and manual tools
+                this.currentMode = 'demo';
+                this.activeTool = null;
+                this.selectedNodeForEdge = null;
+                this.nextNodeLabel = 'A';
+                this.customPositions = {};
+                
+                this.initializeElements();
+                this.attachEventListeners();
+                this.initializeGraph();
+                this.updateModeDisplay();
+            }
+
+            initializeElements() {
+                // Canvas and controls
+                this.canvas = document.getElementById('graphCanvas');
+                this.stepExplanation = document.getElementById('stepExplanation');
+                this.results = document.getElementById('results');
+                this.algorithmTable = document.getElementById('algorithmTable');
+                this.algorithmTableBody = document.getElementById('algorithmTableBody');
+                
+                // Mode buttons
+                this.demoModeBtn = document.getElementById('demoMode');
+                this.manualModeBtn = document.getElementById('manualMode');
+                
+                // Main buttons
+                this.startDemoBtn = document.getElementById('startDemo');
+                this.runBtn = document.getElementById('runVisualization');
+                this.pauseBtn = document.getElementById('pauseResume');
+                this.restartBtn = document.getElementById('restart');
+                this.generateBtn = document.getElementById('generateGraph');
+                this.viewCodeBtn = document.getElementById('viewCode');
+                
+                // Manual mode elements
+                this.manualTools = document.getElementById('manualTools');
+                this.createNodeTool = document.getElementById('createNodeTool');
+                this.createEdgeTool = document.getElementById('createEdgeTool');
+                this.setStartTool = document.getElementById('setStartTool');
+                this.setEndTool = document.getElementById('setEndTool'); // New
+                this.clearGraphBtn = document.getElementById('clearGraph');
+                this.switchToDemoBtn = document.getElementById('switchToDemo');
+                this.toolDescription = document.getElementById('toolDescription');
+                
+                // Sliders
+                this.speedSlider = document.getElementById('speedSlider');
+                this.sizeSlider = document.getElementById('sizeSlider');
+                this.speedValue = document.getElementById('speedValue');
+                this.sizeValue = document.getElementById('sizeValue');
+                
+                // Modal
+                this.codeModal = document.getElementById('codeModal');
+                this.closeModal = document.getElementById('closeModal');
+                this.modalBackdrop = document.getElementById('modalBackdrop');
+                
+                // Demo-only elements
+                this.demoOnlyElements = document.querySelectorAll('.demo-only');
+            }
+
+            attachEventListeners() {
+                // Mode switches
+                this.demoModeBtn.addEventListener('click', () => this.switchToDemo());
+                this.manualModeBtn.addEventListener('click', () => this.switchToManual());
+                this.switchToDemoBtn.addEventListener('click', () => this.switchToDemo());
+                
+                // Main controls
+                this.startDemoBtn.addEventListener('click', () => this.loadSampleGraph());
+                this.runBtn.addEventListener('click', () => this.startVisualization());
+                this.pauseBtn.addEventListener('click', () => this.togglePause());
+                this.restartBtn.addEventListener('click', () => this.restart());
+                this.generateBtn.addEventListener('click', () => this.generateRandomGraph());
+                this.viewCodeBtn.addEventListener('click', () => this.showCodeModal());
+                
+                // Manual mode tools
+                this.createNodeTool.addEventListener('click', () => this.selectTool('node'));
+                this.createEdgeTool.addEventListener('click', () => this.selectTool('edge'));
+                this.setStartTool.addEventListener('click', () => this.selectTool('start'));
+                this.setEndTool.addEventListener('click', () => this.selectTool('end')); // New
+                this.clearGraphBtn.addEventListener('click', () => this.clearManualGraph());
+                
+                // Canvas interactions
+                this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+                
+                // Sliders
+                this.speedSlider.addEventListener('input', (e) => this.updateSpeed(e.target.value));
+                this.sizeSlider.addEventListener('input', (e) => this.updateSize(e.target.value));
+                
+                // Modal
+                this.closeModal.addEventListener('click', () => this.hideCodeModal());
+                this.modalBackdrop.addEventListener('click', () => this.hideCodeModal());
+                
+                // Close modal on Escape key
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && !this.codeModal.classList.contains('hidden')) {
+                        this.hideCodeModal();
+                    }
+                });
+            }
+
+            switchToDemo() {
+                this.currentMode = 'demo';
+                this.activeTool = null;
+                this.updateModeDisplay();
+                this.updateStepExplanation("✅ Switched to Demo Mode. Click 'Start Interactive Demo' to load a sample graph.");
+            }
+
+            switchToManual() {
+                this.currentMode = 'manual';
+                this.updateModeDisplay();
+                this.clearManualGraph();
+                this.updateStepExplanation("🔧 Switched to Manual Mode. Use the tools above to create your own graph. Start by creating nodes, then connect them with edges.");
+            }
+
+            updateModeDisplay() {
+                // Update UI visibility
+                if (this.currentMode === 'demo') {
+                    this.manualTools.classList.add('hidden');
+                    this.demoOnlyElements.forEach(el => el.classList.remove('hidden'));
+                    this.demoModeBtn.classList.add('btn--primary');
+                    this.demoModeBtn.classList.remove('btn--outline');
+                    this.manualModeBtn.classList.add('btn--outline');
+                    this.manualModeBtn.classList.remove('btn--primary');
+                } else {
+                    this.manualTools.classList.remove('hidden');
+                    this.demoOnlyElements.forEach(el => el.classList.add('hidden'));
+                    this.manualModeBtn.classList.add('btn--primary');
+                    this.manualModeBtn.classList.remove('btn--outline');
+                    this.demoModeBtn.classList.add('btn--outline');
+                    this.demoModeBtn.classList.remove('btn--primary');
+                }
+                
+                // Update canvas cursor
+                this.selectTool(null); // Deselect any active tool
+            }
+
+            selectTool(tool) {
+                this.activeTool = tool;
+                this.selectedNodeForEdge = null;
+                
+                // Update tool buttons
+                document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+                
+                const toolDescriptions = {
+                    node: 'Click anywhere on the canvas to place a new node',
+                    edge: 'Click two nodes to connect them with an edge (will prompt for weight)',
+                    start: 'Click a node to set it as the algorithm starting point',
+                    end: 'Click a node to learn why Prim\'s does not use an end node'
+                };
+                
+                if (tool) {
+                    document.querySelector(`[data-tool="${tool}"]`).classList.add('active');
+                    this.toolDescription.textContent = toolDescriptions[tool];
+                } else {
+                    this.toolDescription.textContent = 'Select a tool above to start building your graph';
+                }
+                
+                this.updateCanvasCursor();
+            }
+
+            updateCanvasCursor() {
+                this.canvas.classList.remove('tool-node', 'tool-edge', 'tool-start', 'tool-end');
+                if (this.currentMode === 'manual' && this.activeTool) {
+                    this.canvas.classList.add(`tool-${this.activeTool}`);
+                }
+            }
+
+            handleCanvasClick(event) {
+                if (this.currentMode !== 'manual' || !this.activeTool || this.isRunning) {
+                    return;
+                }
+
+                const rect = this.canvas.getBoundingClientRect();
+                const x = (event.clientX - rect.left) * (800 / rect.width);
+                const y = (event.clientY - rect.top) * (400 / rect.height);
+
+                switch (this.activeTool) {
+                    case 'node':
+                        this.createNodeAt(x, y);
+                        break;
+                    case 'edge':
+                        this.handleEdgeCreation(x, y);
+                        break;
+                    case 'start':
+                        this.handleStartNodeSelection(x, y);
+                        break;
+                    case 'end':
+                        this.handleEndNodeSelection(x,y);
+                        break;
+                }
+            }
+
+            createNodeAt(x, y) {
+                // Check if position is too close to existing nodes
+                const minDistance = 60;
+                
+                for (const vertex of this.graph.vertices) {
+                    const pos = this.customPositions[vertex];
+                    if (pos) {
+                        const distance = Math.sqrt((x - pos.x) ** 2 + (y - pos.y) ** 2);
+                        if (distance < minDistance) {
+                            alert('Too close to existing node! Please click further away.');
+                            return;
+                        }
+                    }
+                }
+
+                // Create new node
+                const nodeLabel = this.nextNodeLabel;
+                this.graph.vertices.push(nodeLabel);
+                this.customPositions[nodeLabel] = { x, y };
+                
+                // Update next label
+                this.nextNodeLabel = String.fromCharCode(this.nextNodeLabel.charCodeAt(0) + 1);
+                
+                this.buildAdjacencyMatrix();
+                this.initializeAlgorithmState(); // FIX: Re-initialize state for the new node
+                this.drawGraph();
+                this.updateAlgorithmTable();
+                
+                this.updateStepExplanation(`✅ Created node ${nodeLabel}. Total nodes: ${this.graph.vertices.length}. Now create edges to connect nodes.`);
+            }
+
+            handleEdgeCreation(x, y) {
+                const clickedNode = this.findNodeAtPosition(x, y);
+                
+                if (!clickedNode) {
+                    // If user clicks away, deselect first node
+                    if (this.selectedNodeForEdge) {
+                        this.selectedNodeForEdge = null;
+                        this.clearNodeHighlights();
+                        this.updateStepExplanation('Deselected node. Click a node to begin creating an edge.');
+                    }
+                    return;
+                }
+
+                if (!this.selectedNodeForEdge) {
+                    // First node selected
+                    this.selectedNodeForEdge = clickedNode;
+                    this.updateStepExplanation(`Selected node ${clickedNode}. Now click another node to create an edge.`);
+                    this.highlightNode(clickedNode, 'selected');
+                } else {
+                    // Second node selected
+                    const fromNode = this.selectedNodeForEdge;
+                    const toNode = clickedNode;
+
+                    // Reset state BEFORE the prompt.
+                    this.selectedNodeForEdge = null;
+                    this.clearNodeHighlights();
+
+                    if (fromNode === toNode) {
+                        this.updateStepExplanation('Cannot connect a node to itself. Please select a different node.');
+                        this.drawGraph(); // Redraw to clear highlights
+                        return;
+                    }
+
+                    const existingEdge = this.graph.edges.find(e =>
+                        (e.from === fromNode && e.to === toNode) ||
+                        (e.from === toNode && e.to === fromNode)
+                    );
+
+                    if (existingEdge) {
+                        this.updateStepExplanation('Edge already exists between these nodes.');
+                        this.drawGraph(); // Redraw to clear highlights
+                        return;
+                    }
+                    
+                    // Immediately prompt for weight
+                    const weight = prompt(`Enter weight for edge ${fromNode} → ${toNode}:`, '1');
+                    const weightNum = parseInt(weight);
+
+                    if (weight !== null && !isNaN(weightNum) && weightNum > 0) {
+                        this.graph.edges.push({
+                            from: fromNode,
+                            to: toNode,
+                            weight: weightNum
+                        });
+                        this.buildAdjacencyMatrix();
+                        this.drawGraph(); // Redraw with new edge
+                        this.updateAlgorithmTable();
+                        this.updateStepExplanation(`✅ Created edge ${fromNode} ↔ ${toNode} with weight ${weightNum}.`);
+                    } else {
+                        if (weight !== null) alert('Please enter a positive integer for the weight.');
+                        this.updateStepExplanation('Edge creation cancelled or invalid weight entered.');
+                        this.drawGraph(); // Redraw to ensure highlights are gone
+                    }
+                }
+            }
+
+            promptForEdgeWeight(fromNode, toNode) {
+                const weight = prompt(`Enter weight for edge ${fromNode} → ${toNode}:`, '1');
+                
+                if (weight === null) { // User canceled prompt
+                    this.selectedNodeForEdge = null;
+                    this.clearNodeHighlights();
+                    this.updateStepExplanation('Edge creation cancelled.');
+                    return;
+                }
+
+                const weightNum = parseInt(weight);
+                if (isNaN(weightNum) || weightNum <= 0) {
+                    alert('Please enter a positive integer for the weight.');
+                    this.selectedNodeForEdge = null; // Reset after invalid input
+                    this.clearNodeHighlights();
+                    return;
+                }
+
+                // Create the edge
+                this.graph.edges.push({
+                    from: fromNode,
+                    to: toNode,
+                    weight: weightNum
+                });
+
+                this.buildAdjacencyMatrix();
+                
+                this.selectedNodeForEdge = null;
+                this.clearNodeHighlights(); // Clear highlights before redrawing
+                this.drawGraph();
+                this.updateAlgorithmTable();
+                
+                this.updateStepExplanation(`✅ Created edge ${fromNode} ↔ ${toNode} with weight ${weightNum}. Graph now has ${this.graph.edges.length} edges.`);
+            }
+
+            handleStartNodeSelection(x, y) {
+                const clickedNode = this.findNodeAtPosition(x, y);
+                
+                if (!clickedNode) {
+                    return;
+                }
+
+                this.startVertex = clickedNode;
+                this.drawGraph();
+                this.resetAlgorithmState();
+                this.updateAlgorithmTable();
+                
+                this.updateStepExplanation(`✅ Set ${clickedNode} as the starting node for Prim's algorithm.`);
+            }
+            
+            handleEndNodeSelection(x, y) {
+                const clickedNode = this.findNodeAtPosition(x, y);
+                if (!clickedNode) {
+                    return;
+                }
+                this.updateStepExplanation(`ℹ️ <strong>Informational:</strong> You selected node ${clickedNode} as a potential "end" node. \n\nPrim's algorithm is designed to find a <strong>Minimum Spanning Tree (MST)</strong>, which is a sub-graph that connects all vertices with the minimum possible total edge weight. It starts from a single source and grows the tree outwards. It does not find a path between a start and an end point. For pathfinding, you would use algorithms like <strong>Dijkstra's</strong> or <strong>A* Search</strong>.`);
+                
+                // Add a temporary highlight to show which node was clicked
+                this.highlightNode(clickedNode, 'selected');
+                setTimeout(() => this.clearNodeHighlights(), 3000);
+            }
+
+            findNodeAtPosition(x, y) {
+                const positions = this.getNodePositions();
+                const clickRadius = 25; // Radius of the node
+                
+                for (const vertex of this.graph.vertices) {
+                    const pos = positions[vertex];
+                    if (pos) {
+                        const distance = Math.sqrt((x - pos.x) ** 2 + (y - pos.y) ** 2);
+                        if (distance <= clickRadius) {
+                            return vertex;
+                        }
+                    }
+                }
+                return null;
+            }
+
+            highlightNode(vertex, type) {
+                const node = this.canvas.querySelector(`[data-vertex="${vertex}"]`);
+                if (node) {
+                    node.classList.add(type);
+                }
+            }
+
+            clearNodeHighlights() {
+                const nodes = this.canvas.querySelectorAll('.graph-node');
+                nodes.forEach(node => node.classList.remove('selected'));
+            }
+
+            clearManualGraph() {
+                this.graph = { vertices: [], edges: [], adjacencyMatrix: [] };
+                this.customPositions = {};
+                this.nextNodeLabel = 'A';
+                this.startVertex = null;
+                this.selectedNodeForEdge = null;
+                
+                this.clearCanvas();
+                this.resetAlgorithmState();
+                this.updateAlgorithmTable();
+                
+                this.updateStepExplanation('🗑 Graph cleared. Start creating nodes by selecting the "Create Node" tool and clicking on the canvas.');
+            }
+
+            getNodePositions() {
+                if (this.currentMode === 'manual' && Object.keys(this.customPositions).length > 0) {
+                    return this.customPositions;
+                }
+
+                // Default circular layout for demo mode
+                const width = 800;
+                const height = 400;
+                const centerX = width / 2;
+                const centerY = height / 2;
+                const radius = Math.min(width, height) * 0.35;
+                
+                const positions = {};
+                this.graph.vertices.forEach((vertex, index) => {
+                    const angle = (2 * Math.PI * index) / this.graph.vertices.length - Math.PI / 2;
+                    positions[vertex] = {
+                        x: centerX + radius * Math.cos(angle),
+                        y: centerY + radius * Math.sin(angle)
+                    };
+                });
+                
+                return positions;
+            }
+
+            initializeGraph() {
+                this.clearCanvas();
+                this.updateStepExplanation("Click 'Demo Mode' to load a sample graph, or 'Use Manual Mode Instead' to create your own graph.");
+            }
+
+            loadSampleGraph() {
+                const sampleData = {
+                    vertices: ["A", "B", "C", "D", "E"],
+                    edges: [
+                        {from: "A", to: "B", weight: 4},
+                        {from: "A", to: "C", weight: 2},
+                        {from: "B", to: "C", weight: 1},
+                        {from: "B", to: "D", weight: 5},
+                        {from: "C", to: "D", weight: 8},
+                        {from: "C", to: "E", weight: 10},
+                        {from: "D", to: "E", weight: 2}
+                    ]
+                };
+                
+                this.graph = JSON.parse(JSON.stringify(sampleData)); // Deep copy
+                this.startVertex = "A";
+                this.customPositions = {}; // Clear custom positions for demo mode
+                this.buildAdjacencyMatrix();
+                this.drawGraph();
+                this.resetAlgorithmState();
+                this.initializeAlgorithmState(); // Make sure algorithm state is properly initialized
+                this.updateAlgorithmTable();
+                
+                this.updateStepExplanation("✅ Sample graph loaded! Starting node is A. Click 'Run Visualization' to see Prim's algorithm with real-time table updates.");
+                this.updateResults("Ready to run enhanced Prim's algorithm. The graph contains " + this.graph.vertices.length + " vertices and " + this.graph.edges.length + " edges.");
+            }
+
+            generateRandomGraph() {
+                if (this.currentMode !== 'demo') return;
+                
+                const size = this.graphSize;
+                const vertices = [];
+                const edges = [];
+                
+                // Generate vertex labels
+                for (let i = 0; i < size; i++) {
+                    vertices.push(String.fromCharCode(65 + i)); // A, B, C, etc.
+                }
+                
+                // Generate random edges (ensure connectivity)
+                const edgeSet = new Set();
+                
+                // First, create a spanning tree to ensure connectivity
+                for (let i = 1; i < size; i++) {
+                    const from = vertices[Math.floor(Math.random() * i)];
+                    const to = vertices[i];
+                    const weight = Math.floor(Math.random() * 10) + 1;
+                    edges.push({from, to, weight});
+                    edgeSet.add(`${from}-${to}`);
+                    edgeSet.add(`${to}-${from}`);
+                }
+                
+                // Add additional random edges
+                const maxEdges = Math.min(size * (size - 1) / 2, size + Math.floor(size / 2));
+                while (edges.length < maxEdges) {
+                    const from = vertices[Math.floor(Math.random() * size)];
+                    const to = vertices[Math.floor(Math.random() * size)];
+                    
+                    if (from !== to && !edgeSet.has(`${from}-${to}`)) {
+                        const weight = Math.floor(Math.random() * 10) + 1;
+                        edges.push({from, to, weight});
+                        edgeSet.add(`${from}-${to}`);
+                        edgeSet.add(`${to}-${from}`);
+                    }
+                }
+                
+                this.graph = {vertices, edges};
+                this.startVertex = vertices[0];
+                this.customPositions = {}; // Clear custom positions
+                this.buildAdjacencyMatrix();
+                this.drawGraph();
+                this.resetAlgorithmState();
+                this.initializeAlgorithmState();
+                this.updateAlgorithmTable();
+                
+                this.updateStepExplanation(`✅ New random graph with ${size} vertices generated! Starting node is ${vertices[0]}. Click 'Run Visualization' to start enhanced Prim's algorithm.`);
+                this.updateResults(`New graph generated with ${size} vertices and ${edges.length} edges. Ready to run enhanced Prim's algorithm.`);
+            }
+
+            updateAlgorithmTable() {
+                if (this.graph.vertices.length === 0) {
+                    this.algorithmTableBody.innerHTML = '<tr><td colspan="4" class="no-data">Load a graph to see algorithm state</td></tr>';
+                    return;
+                }
+
+                // Initialize state if not exists
+                if (!this.keys || Object.keys(this.keys).length !== this.graph.vertices.length) {
+                    this.initializeAlgorithmState();
+                }
+
+                let tableHTML = '';
+                
+                this.graph.vertices.forEach(vertex => {
+                    const key = this.keys[vertex];
+                    const parent = this.parent[vertex];
+                    const inMST = this.visited.has(vertex);
+                    const isCurrent = vertex === this.currentVertex;
+                    
+                    const keyDisplay = key === Infinity ? '∞' : key.toString();
+                    const parentDisplay = parent || '-';
+                    
+                    tableHTML += `
+                        <tr class="${isCurrent ? 'current-row' : ''}">
+                            <td><strong>${vertex}</strong></td>
+                            <td><span class="${key === Infinity ? 'key-infinity' : 'key-value'}">${keyDisplay}</span></td>
+                            <td><span class="parent-value">${parentDisplay}</span></td>
+                            <td><span class="${inMST ? 'mst-true' : 'mst-false'}">${inMST ? 'true' : 'false'}</span></td>
+                        </tr>
+                    `;
+                });
+                
+                this.algorithmTableBody.innerHTML = tableHTML;
+            }
+
+            initializeAlgorithmState() {
+                this.keys = {};
+                this.parent = {};
+                this.visited = new Set();
+                this.currentVertex = null;
+                this.mst = [];
+                this.totalWeight = 0;
+                
+                // Initialize all vertices
+                this.graph.vertices.forEach(vertex => {
+                    this.keys[vertex] = Infinity;
+                    this.parent[vertex] = null;
+                });
+                
+                // Set start vertex
+                const start = this.startVertex || (this.graph.vertices.length > 0 ? this.graph.vertices[0] : null);
+                if (start) {
+                    this.keys[start] = 0;
+                }
+            }
+
+            buildAdjacencyMatrix() {
+                const n = this.graph.vertices.length;
+                this.graph.adjacencyMatrix = Array(n).fill().map(() => Array(n).fill(0));
+                
+                this.graph.edges.forEach(edge => {
+                    const fromIndex = this.graph.vertices.indexOf(edge.from);
+                    const toIndex = this.graph.vertices.indexOf(edge.to);
+                    if (fromIndex >= 0 && toIndex >= 0) {
+                        this.graph.adjacencyMatrix[fromIndex][toIndex] = edge.weight;
+                        this.graph.adjacencyMatrix[toIndex][fromIndex] = edge.weight;
+                    }
+                });
+            }
+
+            drawGraph() {
+                this.clearCanvas();
+                
+                if (this.graph.vertices.length === 0) {
+                    return;
+                }
+                
+                const positions = this.getNodePositions();
+                
+                // Draw edges first (so they appear behind vertices)
+                this.graph.edges.forEach((edge, index) => {
+                    const fromPos = positions[edge.from];
+                    const toPos = positions[edge.to];
+                    
+                    if (!fromPos || !toPos) return;
+                    
+                    // Edge line
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', fromPos.x);
+                    line.setAttribute('y1', fromPos.y);
+                    line.setAttribute('x2', toPos.x);
+                    line.setAttribute('y2', toPos.y);
+                    line.setAttribute('class', 'graph-edge');
+                    line.setAttribute('data-edge-index', index);
+                    line.setAttribute('data-from', edge.from);
+                    line.setAttribute('data-to', edge.to);
+                    line.setAttribute('data-weight', edge.weight);
+                    this.canvas.appendChild(line);
+                    
+                    // Edge weight background
+                    const midX = (fromPos.x + toPos.x) / 2;
+                    const midY = (fromPos.y + toPos.y) / 2;
+                    
+                    const weightBg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    weightBg.setAttribute('cx', midX);
+                    weightBg.setAttribute('cy', midY);
+                    weightBg.setAttribute('r', 15);
+                    weightBg.setAttribute('class', 'edge-weight-bg');
+                    weightBg.setAttribute('data-edge-index', index);
+                    this.canvas.appendChild(weightBg);
+                    
+                    // Edge weight text
+                    const weightText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    weightText.setAttribute('x', midX);
+                    weightText.setAttribute('y', midY);
+                    weightText.setAttribute('class', 'edge-weight');
+                    weightText.setAttribute('data-edge-index', index);
+                    weightText.textContent = edge.weight;
+                    this.canvas.appendChild(weightText);
+                });
+                
+                // Draw vertices on top
+                this.graph.vertices.forEach(vertex => {
+                    const pos = positions[vertex];
+                    if (!pos) return;
+                    
+                    // Vertex circle
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', pos.x);
+                    circle.setAttribute('cy', pos.y);
+                    circle.setAttribute('r', 25);
+                    circle.setAttribute('class', `graph-node ${vertex === this.startVertex ? 'start-node' : ''}`);
+                    circle.setAttribute('data-vertex', vertex);
+                    this.canvas.appendChild(circle);
+                    
+                    // Vertex label
+                    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    label.setAttribute('x', pos.x);
+                    label.setAttribute('y', pos.y);
+                    label.setAttribute('class', 'node-label');
+                    label.textContent = vertex;
+                    this.canvas.appendChild(label);
+                });
+            }
+
+            resetAlgorithmState() {
+                this.mst = [];
+                this.visited = new Set();
+                this.totalWeight = 0;
+                this.currentStep = 0;
+                this.isRunning = false;
+                this.isPaused = false;
+                this.candidateEdges = [];
+                this.selectedEdge = null;
+                this.currentPhase = 'idle';
+                this.currentVertex = null;
+                
+                // Reset UI
+                this.runBtn.textContent = 'Run Visualization';
+                this.runBtn.disabled = false;
+                this.pauseBtn.textContent = 'Pause';
+                this.pauseBtn.disabled = true;
+                
+                // Initialize algorithm state
+                this.initializeAlgorithmState();
+                
+                // Clear all visual states
+                this.clearAllAnimations();
+            }
+
+            startVisualization() {
+                if (this.graph.vertices.length === 0) {
+                    alert('Please load or create a graph first!');
+                    return;
+                }
+                
+                if (!this.startVertex && this.currentMode === 'manual' && this.graph.vertices.length > 0) {
+                    this.startVertex = this.graph.vertices[0];
+                    this.updateStepExplanation(`🏁 No start node was set. Automatically starting from node ${this.startVertex}.`);
+                } else if (!this.startVertex && this.graph.vertices.length > 0) {
+                     this.startVertex = this.graph.vertices[0];
+                }
+                
+                if (this.isRunning && !this.isPaused) {
+                    return;
+                }
+                
+                if (!this.isRunning) {
+                    this.resetAlgorithmState();
+                    this.drawGraph();
+                }
+                
+                this.isRunning = true;
+                this.isPaused = false;
+                this.runBtn.textContent = 'Running...';
+                this.runBtn.disabled = true;
+                this.pauseBtn.disabled = false;
+                
+                this.runEnhancedPrimAlgorithm();
+            }
+
+            async runEnhancedPrimAlgorithm() {
+                // Initialize the algorithm
+                this.visited = new Set();
+                this.mst = [];
+                this.totalWeight = 0;
+                this.currentVertex = this.startVertex || this.graph.vertices[0];
+                
+                // Initialize state properly
+                this.initializeAlgorithmState();
+                this.updateAlgorithmTable();
+                
+                // Step 1: Initialize
+                await this.showInitializationStep();
+                
+                while (this.visited.size < this.graph.vertices.length && this.isRunning) {
+                    if (this.isPaused) {
+                        await this.delay(100);
+                        continue;
+                    }
+                    // Find minimum key vertex
+                    const minVertex = this.findMinimumKeyVertex();
+                    if (!minVertex) break;
+                    
+                    this.currentVertex = minVertex;
+                    this.visited.add(minVertex);
+                    
+                    // Update table to show current vertex
+                    this.updateAlgorithmTable();
+                    
+                    // Show thinking process: analyze candidates
+                    await this.showAnalysisPhase();
+                    
+                    // Show selection phase
+                    await this.showSelectionPhase();
+                    
+                    // Add to MST and update
+                    await this.addToMSTPhase();
+                    
+                    // Update keys for adjacent vertices
+                    this.updateAdjacentKeys(minVertex);
+                    this.updateAlgorithmTable();
+                    
+                    await this.delay(500 / this.speed);
+                }
+                
+                if (this.isRunning && !this.isPaused) {
+                    this.completeVisualization();
+                }
+            }
+
+            async showInitializationStep() {
+                this.updateStepExplanation(`🚀 Initialize: Starting Prim's algorithm from vertex ${this.currentVertex}.\nTable shows: key[${this.currentVertex}] = 0, all other keys = ∞`);
+                this.highlightCurrentNode(this.currentVertex);
+                await this.delay(2000 / this.speed);
+            }
+
+            async showAnalysisPhase() {
+                // Find candidate edges
+                this.candidateEdges = this.findCandidateEdges();
+                
+                const mstVertices = Array.from(this.visited).join(', ');
+                const candidateList = this.candidateEdges.map(e => `${e.from}-${e.to} (${e.weight})`).join(', ');
+                
+                this.updateStepExplanation(`🔍 Analyzing edges from MST {${mstVertices}}...\nTable updated: Current vertex ${this.currentVertex} added to MST\n💭 Available candidate edges: ${candidateList || 'None'}`);
+                
+                // Highlight current node
+                this.highlightCurrentNode(this.currentVertex);
+                
+                // Show candidate edges
+                this.showCandidateEdges();
+                
+                await this.delay(2500 / this.speed);
+            }
+
+            async showSelectionPhase() {
+                if (this.candidateEdges.length === 0) return;
+                
+                // Find minimum weight edge
+                const minEdge = this.candidateEdges.reduce((min, edge) => 
+                    edge.weight < min.weight ? edge : min);
+                
+                this.selectedEdge = minEdge;
+                
+                this.updateStepExplanation(`✅ Minimum weight edge: ${minEdge.from}-${minEdge.to} (weight: ${minEdge.weight})\n🎯 Selected this edge as it has the smallest weight among candidates.\nTable shows updated key values after this selection.`);
+                
+                // Highlight selected edge
+                this.highlightSelectedEdge(minEdge);
+                
+                await this.delay(2000 / this.speed);
+            }
+
+            async addToMSTPhase() {
+                if (!this.selectedEdge) return;
+                
+                // Add edge to MST
+                this.mst.push(this.selectedEdge);
+                this.totalWeight += this.selectedEdge.weight;
+                
+                // Update parent relationship
+                const newVertex = this.visited.has(this.selectedEdge.from) ? this.selectedEdge.to : this.selectedEdge.from;
+                const parentVertex = this.visited.has(this.selectedEdge.from) ? this.selectedEdge.from : this.selectedEdge.to;
+                this.parent[newVertex] = parentVertex;
+                
+                this.updateStepExplanation(`➕ Adding edge ${this.selectedEdge.from}-${this.selectedEdge.to} to MST\n📊 Total MST weight: ${this.totalWeight}\n🌳 MST vertices: {${Array.from(this.visited).join(', ')}, ${newVertex}}\nTable shows real-time algorithm state.`);
+                
+                // Show MST edge
+                this.addEdgeToMSTVisualization();
+                
+                // Clear candidate highlights
+                this.clearCandidateHighlights();
+                
+                await this.delay(2000 / this.speed);
+            }
+
+            findMinimumKeyVertex() {
+                let minKey = Infinity;
+                let minVertex = null;
+                
+                for (const vertex of this.graph.vertices) {
+                    if (!this.visited.has(vertex) && this.keys[vertex] < minKey) {
+                        minKey = this.keys[vertex];
+                        minVertex = vertex;
+                    }
+                }
+                
+                return minVertex;
+            }
+
+            findCandidateEdges() {
+                const candidates = [];
+                
+                for (const edge of this.graph.edges) {
+                    const fromVisited = this.visited.has(edge.from);
+                    const toVisited = this.visited.has(edge.to);
+                    
+                    // Edge connects MST to non-MST vertex
+                    if ((fromVisited && !toVisited) || (!fromVisited && toVisited)) {
+                        candidates.push(edge);
+                    }
+                }
+                
+                return candidates;
+            }
+
+            highlightCurrentNode(vertex) {
+                // Clear previous current highlights
+                const allNodes = this.canvas.querySelectorAll('.graph-node');
+                allNodes.forEach(node => {
+                    node.classList.remove('current');
+                    if (this.visited.has(node.getAttribute('data-vertex'))) {
+                        node.classList.add('visited');
+                    }
+                });
+                
+                // Add current node highlight
+                const currentNode = this.canvas.querySelector(`[data-vertex="${vertex}"]`);
+                if (currentNode) {
+                    currentNode.classList.add('current');
+                }
+            }
+
+            showCandidateEdges() {
+                this.clearCandidateHighlights();
+                
+                this.candidateEdges.forEach(candidate => {
+                    const edgeElements = this.canvas.querySelectorAll('.graph-edge');
+                    edgeElements.forEach(edge => {
+                        const from = edge.getAttribute('data-from');
+                        const to = edge.getAttribute('data-to');
+                        
+                        if ((from === candidate.from && to === candidate.to) ||
+                            (from === candidate.to && to === candidate.from)) {
+                            edge.classList.add('candidate');
+                            
+                            // Highlight corresponding weight
+                            const edgeIndex = edge.getAttribute('data-edge-index');
+                            const weightText = this.canvas.querySelector(`text[data-edge-index="${edgeIndex}"]`);
+                            const weightBg = this.canvas.querySelector(`circle[data-edge-index="${edgeIndex}"]`);
+                            
+                            if (weightText) weightText.classList.add('candidate');
+                            if (weightBg) weightBg.classList.add('candidate');
+                        }
+                    });
+                });
+            }
+
+            highlightSelectedEdge(selectedEdge) {
+                const edgeElements = this.canvas.querySelectorAll('.graph-edge');
+                edgeElements.forEach(edge => {
+                    const from = edge.getAttribute('data-from');
+                    const to = edge.getAttribute('data-to');
+                    
+                    if ((from === selectedEdge.from && to === selectedEdge.to) ||
+                        (from === selectedEdge.to && to === selectedEdge.from)) {
+                        edge.classList.remove('candidate');
+                        edge.classList.add('selected');
+                        
+                        // Highlight weight as selected
+                        const edgeIndex = edge.getAttribute('data-edge-index');
+                        const weightText = this.canvas.querySelector(`text[data-edge-index="${edgeIndex}"]`);
+                        const weightBg = this.canvas.querySelector(`circle[data-edge-index="${edgeIndex}"]`);
+                        
+                        if (weightText) {
+                            weightText.classList.remove('candidate');
+                            weightText.classList.add('selected');
+                        }
+                        if (weightBg) {
+                            weightBg.classList.remove('candidate');
+                            weightBg.classList.add('selected');
+                        }
+                    }
+                });
+            }
+
+            addEdgeToMSTVisualization() {
+                if (!this.selectedEdge) return;
+                
+                const edgeElements = this.canvas.querySelectorAll('.graph-edge');
+                edgeElements.forEach(edge => {
+                    const from = edge.getAttribute('data-from');
+                    const to = edge.getAttribute('data-to');
+                    
+                    if ((from === this.selectedEdge.from && to === this.selectedEdge.to) ||
+                        (from === this.selectedEdge.to && to === this.selectedEdge.from)) {
+                        edge.classList.remove('selected');
+                        edge.classList.add('mst');
+                    }
+                });
+                
+                // Mark vertex as visited
+                const newVertex = this.visited.has(this.selectedEdge.from) ? this.selectedEdge.to : this.selectedEdge.from;
+                const vertexNode = this.canvas.querySelector(`[data-vertex="${newVertex}"]`);
+                if (vertexNode) {
+                    vertexNode.classList.add('visited');
+                    vertexNode.classList.remove('current');
+                }
+            }
+
+            clearCandidateHighlights() {
+                const elements = this.canvas.querySelectorAll('.candidate, .selected');
+                elements.forEach(element => {
+                    element.classList.remove('candidate', 'selected');
+                });
+            }
+
+            clearAllAnimations() {
+                const allElements = this.canvas.querySelectorAll('*');
+                allElements.forEach(element => {
+                    element.classList.remove('current', 'visited', 'candidate', 'selected', 'mst');
+                });
+            }
+
+            updateAdjacentKeys(vertex) {
+                const vertexIndex = this.graph.vertices.indexOf(vertex);
+                
+                for (let i = 0; i < this.graph.vertices.length; i++) {
+                    const adjacentVertex = this.graph.vertices[i];
+                    const weight = this.graph.adjacencyMatrix[vertexIndex][i];
+                    
+                    if (weight > 0 && !this.visited.has(adjacentVertex) && weight < this.keys[adjacentVertex]) {
+                        this.keys[adjacentVertex] = weight;
+                        this.parent[adjacentVertex] = vertex;
+                    }
+                }
+            }
+
+            completeVisualization() {
+                this.isRunning = false;
+                this.runBtn.textContent = 'Run Visualization';
+                this.runBtn.disabled = false;
+                this.pauseBtn.disabled = true;
+                this.currentVertex = null;
+                
+                // Clear current node highlighting
+                const allNodes = this.canvas.querySelectorAll('.graph-node');
+                allNodes.forEach(node => {
+                    node.classList.remove('current');
+                });
+                
+                // Final table update
+                this.updateAlgorithmTable();
+                
+                this.updateStepExplanation(`🎉 Algorithm completed! Minimum Spanning Tree found with total weight: ${this.totalWeight}\n✨ All ${this.graph.vertices.length} vertices connected optimally.\nFinal table shows complete MST state with all vertices included.`);
+                
+                this.displayResults();
+            }
+
+            displayResults() {
+                let resultsHTML = '<h4>🌳 Enhanced Prim\'s Algorithm Results:</h4>';
+                
+                resultsHTML += '<div style="margin: 16px 0;"><strong>MST Edges (in selection order):</strong></div>';
+                
+                this.mst.forEach((edge, index) => {
+                    resultsHTML += `
+                        <div class="mst-edge">
+                            <span><strong>Step ${index + 1}:</strong> ${edge.from} — ${edge.to}</span>
+                            <span><strong>Weight:</strong> ${edge.weight}</span>
+                        </div>
+                    `;
+                });
+                
+                resultsHTML += `
+                    <div class="total-weight">
+                        🎯 Total MST Weight: ${this.totalWeight}
+                    </div>
+                    <div style="margin-top: 16px; padding: 12px; background: var(--color-bg-3); border-radius: var(--radius-base); font-size: var(--font-size-sm);">
+                        <strong>🧠 Algorithm Insights:</strong> The real-time table above shows how Prim's algorithm maintains key values (minimum edge weights to connect each vertex to the growing MST) and parent relationships. This greedy approach guarantees the optimal MST solution.
+                    </div>
+                `;
+                
+                this.results.innerHTML = resultsHTML;
+            }
+
+            togglePause() {
+                if (!this.isRunning) return;
+                
+                this.isPaused = !this.isPaused;
+                this.pauseBtn.textContent = this.isPaused ? 'Resume' : 'Pause';
+                
+                if (!this.isPaused) {
+                    this.runEnhancedPrimAlgorithm();
+                }
+            }
+
+            restart() {
+                this.isRunning = false;
+                this.isPaused = false;
+                
+                if (this.animationId) {
+                    clearTimeout(this.animationId);
+                }
+                
+                this.resetAlgorithmState();
+                this.drawGraph();
+                this.updateAlgorithmTable();
+                
+                const mode = this.currentMode === 'demo' ? 'Demo' : 'Manual';
+                this.updateStepExplanation(`🔄 Graph reset in ${mode} Mode. Click 'Run Visualization' to start enhanced Prim's algorithm with real-time table updates.`);
+                this.updateResults("Ready to run enhanced Prim's algorithm with step-by-step analysis and real-time algorithm state tracking.");
+            }
+
+            updateSpeed(value) {
+                this.speed = parseInt(value);
+                this.speedValue.textContent = `${value}x`;
+            }
+
+            updateSize(value) {
+                this.graphSize = parseInt(value);
+                this.sizeValue.textContent = `${value}`;
+            }
+
+            showCodeModal() {
+                this.codeModal.classList.remove('hidden');
+                setTimeout(() => {
+                    this.codeModal.style.opacity = '1';
+                }, 10);
+            }
+
+            hideCodeModal() {
+                this.codeModal.style.opacity = '0';
+                setTimeout(() => {
+                    this.codeModal.classList.add('hidden');
+                }, 200);
+            }
+
+            updateStepExplanation(text) {
+                this.stepExplanation.innerHTML = text.replace(/\n/g, '<br>');
+                this.stepExplanation.classList.add('fade-in');
+                setTimeout(() => this.stepExplanation.classList.remove('fade-in'), 300);
+            }
+
+            updateResults(text) {
+                this.results.innerHTML = `<p>${text}</p>`;
+            }
+
+            clearCanvas() {
+                while (this.canvas.firstChild) {
+                    this.canvas.removeChild(this.canvas.firstChild);
+                }
+            }
+
+            delay(ms) {
+                return new Promise(resolve => {
+                    if (this.isRunning) { // only set timeout if running
+                        this.animationId = setTimeout(resolve, ms);
+                    } else {
+                        resolve();
+                    }
+                });
+            }
+        }
+
+        // Initialize the visualizer when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new PrimVisualizer();
+        });
+    </script>
+</body>
+</html>
